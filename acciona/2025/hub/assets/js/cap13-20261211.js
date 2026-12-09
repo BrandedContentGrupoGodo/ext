@@ -1,6 +1,6 @@
 /* ACCIONA Código Cero: inserta el capítulo 13 en el hub desde el 11/12/2026.
    Este archivo SOLO se ejecuta en el navegador cuando Xalok lo incluye en el hub.
-   La URL de prueba con ?accionaCap13Preview=1 permite validar la tarjeta antes del 13.
+   La URL de prueba con #accionaCap13Preview o ?accionaCap13Preview=1 permite validar la tarjeta antes del 11.
    No sustituye el HTML del hub ni modifica otras tarjetas. */
 (function () {
   "use strict";
@@ -16,7 +16,13 @@
   // Protección frente a dos cargas accidentales del script (por ejemplo, alias legado + ruta nueva).
   if (window.__accionaHubCap13Scheduled) return;
   window.__accionaHubCap13Scheduled = true;
-  var preview = new URLSearchParams(window.location.search).get("accionaCap13Preview") === "1";
+  // Se aceptan query y fragmento (hash). El hash no se envía al servidor
+  // y por tanto resiste las normalizaciones de URL del CMS/CDN.
+  function isPreview() {
+    return new URLSearchParams(window.location.search).get("accionaCap13Preview") === "1" ||
+           window.location.hash.indexOf("accionaCap13Preview") !== -1;
+  }
+  var preview = isPreview();
 
   function addToHub() {
     // Comprobar de nuevo la fecha, para no publicar antes por un reintento.
@@ -66,13 +72,34 @@
   }
 
   function start() {
-    if (preview || Date.now() >= SHOW_AT) {
-      addToHub();
-      return;
+    // Si el contenido de Xalok aún no está montado, reintentar cuando aparezca.
+    // El observer no altera la página: solo detecta la llegada de las tarjetas.
+    var observer;
+    function run() {
+      if (!isPreview() && Date.now() < SHOW_AT) return;
+      var container = document.querySelector(".body-acciona .news-container");
+      if (container && container.querySelector(".news-article")) {
+        addToHub();
+        if (observer) observer.disconnect();
+      }
     }
-    // Si un lector deja el hub abierto, se incorporará cuando llegue la hora.
-    var remaining = SHOW_AT - Date.now();
-    window.setTimeout(addToHub, Math.min(remaining + 25, 2147483647));
+
+    if (preview || Date.now() >= SHOW_AT) {
+      run();
+      if (!document.querySelector(".body-acciona .news-container .news-article") &&
+          window.MutationObserver) {
+        observer = new MutationObserver(run);
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        window.setTimeout(function () { observer.disconnect(); }, 30000);
+      }
+    } else {
+      // Si un lector deja el hub abierto, se incorporará cuando llegue la hora.
+      var remaining = SHOW_AT - Date.now();
+      window.setTimeout(run, Math.min(remaining + 25, 2147483647));
+    }
+
+    // El hash puede cambiar en una página abierta sin recarga.
+    window.addEventListener("hashchange", run);
   }
 
   if (document.readyState === "loading") {
