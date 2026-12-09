@@ -1,18 +1,23 @@
-/* ACCIONA Código Cero: inserta el capítulo 13 en el hub desde el 13/12/2026.
+/* Alias legado de fecha 13 (incorrecta). Redirige el flujo a la fecha definitiva: 11/12/2026.
+   Usa cap13-20261211.js en nuevas integraciones en Xalok. */
+/* ACCIONA Código Cero: inserta el capítulo 13 en el hub desde el 11/12/2026.
    Este archivo SOLO se ejecuta en el navegador cuando Xalok lo incluye en el hub.
    La URL de prueba con ?accionaCap13Preview=1 permite validar la tarjeta antes del 13.
    No sustituye el HTML del hub ni modifica otras tarjetas. */
 (function () {
   "use strict";
 
-  // 13 de diciembre de 2026 a las 09:00 en Barcelona (CET, UTC+01:00).
+  // 11 de diciembre de 2026 a las 09:00 en Barcelona (CET, UTC+01:00).
   // Se ha escogido una hora conservadora por no disponer de la hora exacta
   // de publicación del artículo programado en Xalok.
-  var SHOW_AT = Date.parse("2026-12-13T09:00:00+01:00");
-  var ARTICLE_URL = "https://www.lavanguardia.com/dinero/20261213/11704095/edificios-cero-emisiones-vivienda-eficiencia-energetica-streaming-brl.html";
+  var SHOW_AT = Date.parse("2026-12-11T09:00:00+01:00");
+  var ARTICLE_URL = "https://www.lavanguardia.com/dinero/20261211/11704095/edificios-cero-emisiones-vivienda-eficiencia-energetica-streaming-brl.html";
   var IMAGE_URL = "https://brandedcontentgrupogodo.github.io/ext2026/acciona/cap13/assets/img/arquitectura-conjunto.webp";
   var TITLE = "Edificios de cero emisiones, el reto que cambia la vivienda";
   var DESCRIPTION = "Los edificios consumen el 40 % de la energía de la Unión Europea, y los de nueva construcción tendrán que ser de cero emisiones a partir de 2030. El certificado de eficiencia energética y sellos independientes como BREEAM y LEED permiten comprobar qué inmuebles cumplen de verdad";
+  // Protección frente a dos cargas accidentales del script (por ejemplo, alias legado + ruta nueva).
+  if (window.__accionaHubCap13Scheduled) return;
+  window.__accionaHubCap13Scheduled = true;
   var preview = new URLSearchParams(window.location.search).get("accionaCap13Preview") === "1";
 
   function addToHub() {
