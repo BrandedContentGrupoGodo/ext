@@ -26,7 +26,7 @@
 
   function addToHub() {
     // Comprobar de nuevo la fecha, para no publicar antes por un reintento.
-    if (!preview && Date.now() < SHOW_AT) return;
+    if (!isPreview() && Date.now() < SHOW_AT) return;
 
     var container = document.querySelector(".body-acciona .news-container");
     if (!container) return;
