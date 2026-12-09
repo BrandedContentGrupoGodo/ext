@@ -12,7 +12,7 @@
   // de publicación del artículo programado en Xalok.
   var SHOW_AT = Date.parse("2026-12-11T09:00:00+01:00");
   var ARTICLE_URL = "https://www.lavanguardia.com/dinero/20261211/11704095/edificios-cero-emisiones-vivienda-eficiencia-energetica-streaming-brl.html";
-  var IMAGE_URL = "https://brandedcontentgrupogodo.github.io/ext2026/acciona/cap13/assets/img/arquitectura-conjunto.webp";
+  var IMAGE_URL = "https://brandedcontentgrupogodo.github.io/ext2026/acciona/cap13/assets/img/arquitectura-detalle.webp";
   var TITLE = "Edificios de cero emisiones, el reto que cambia la vivienda";
   var DESCRIPTION = "Los edificios consumen el 40 % de la energía de la Unión Europea, y los de nueva construcción tendrán que ser de cero emisiones a partir de 2030. El certificado de eficiencia energética y sellos independientes como BREEAM y LEED permiten comprobar qué inmuebles cumplen de verdad";
   // Protección frente a dos cargas accidentales del script (por ejemplo, alias legado + ruta nueva).
@@ -43,15 +43,24 @@
 
     var heading = card.querySelector(".news-title");
     var description = card.querySelector(".news-subtitle");
-    var photo = card.querySelector(".news-image");
+    var photoWrapper = card.querySelector(".news-image-wrapper");
     var link = card.querySelector(".news-link");
-    if (!heading || !description || !photo || !link) return;
+    if (!heading || !description || !photoWrapper || !link) return;
 
     heading.textContent = TITLE;
     description.textContent = DESCRIPTION;
-    photo.src = IMAGE_URL;
-    photo.alt = "Edificios de viviendas de ACCIONA";
-    photo.loading = "lazy";
+
+    // Nunca heredar imagen, picture/source, srcset, data-src ni lazy loader
+    // de la tarjeta clonada: el CMS puede priorizar esos valores sobre img.src.
+    var freshPhoto = document.createElement("img");
+    freshPhoto.className = "news-image";
+    freshPhoto.src = IMAGE_URL;
+    freshPhoto.alt = "Detalle arquitectónico de un edificio de ACCIONA";
+    freshPhoto.loading = "lazy";
+    freshPhoto.decoding = "async";
+    photoWrapper.replaceChildren(freshPhoto);
+    photoWrapper.style.backgroundImage = "none";
+
     link.href = ARTICLE_URL;
     link.setAttribute("aria-label", "Seguir leyendo: " + TITLE);
 
